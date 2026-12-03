@@ -355,3 +355,107 @@ app/memory.py        Six-layer memory
 app/security.py      Firewall, allowlists, redaction, audit log
 web/                 Web app (no build step)
 ```
+
+## Meta / Facebook engineering — repository-specific visual gallery
+
+**Consumer agent studio experience and safe action review.** Reuse Studio's existing sandbox-mode UI, specialist LangGraph agents, approval sheet, six memory layers, checkpoints and model-provider abstractions. Proposed Meta experience stays independent; no official Muse assets or internal API access.
+
+All diagrams are independent proposed adaptations. They do not assert live Meta integrations, official affiliation, internal Meta architecture or measured outcomes. Confirm API version, app review, permissions and platform terms before any implementation.
+
+### 01. Studio interaction journey
+
+![metamuse-studio: Studio interaction journey](docs/graphics/meta-facebook/01-studio-interaction-journey.svg)
+
+**Concept and step-by-step workflow:** Expose task decomposition and progress to user; display exact external effects before confirmation and record completed/declined items separately.
+
+**Diagram reading guide:** Natural-language request → Live task plan → Specialist progress → Approval sheet → Result and history. Arrows denote proposed dependencies or processing order, not proof of causal effects.
+
+**How to adapt the current repository:** Reuse Studio dashboard and checkpointed run state; add a proposed messaging-draft tile rather than silently invoke Meta tools.
+
+**Expected outputs, failure handling and validation:** Cancellation and declined item prevent side effect; resumed UI shows durable approval state.
+
+### 02. Selective approval sheet
+
+![metamuse-studio: Selective approval sheet](docs/graphics/meta-facebook/02-selective-approval-sheet.svg)
+
+**Concept and step-by-step workflow:** Show recipients, times, price and effects for each action; user unticks unwanted items. Validate selected subset and dependencies before execution.
+
+**Diagram reading guide:** Multi-action proposal → Email draft; Multi-action proposal → Booking request; Multi-action proposal → Payment request; Email draft → Selected approved subset; Booking request → Selected approved subset; Payment request → Selected approved subset. Arrows denote proposed dependencies or processing order, not proof of causal effects.
+
+**How to adapt the current repository:** Reuse existing approval sheet and spend limits; add channel/recipient/account metadata for proposed Meta business message action.
+
+**Expected outputs, failure handling and validation:** Unselected items remain unexecuted; changed payload or dependent action requires renewed approval.
+
+### 03. Six-layer memory architecture
+
+![metamuse-studio: Six-layer memory architecture](docs/graphics/meta-facebook/03-six-layer-memory-architecture.svg)
+
+**Concept and step-by-step workflow:** Select relevant context from six documented layers (skills and preferences are separate logical layers), with source, validity and scope checks.
+
+**Diagram reading guide:** Context builder → Current task; Context builder → Conversation; Context builder → Past tasks; Context builder → Verified facts; Context builder → Skills and preferences. Arrows denote proposed dependencies or processing order, not proof of causal effects.
+
+**How to adapt the current repository:** Reuse Studio memory features; add explicit Meta-business context namespace and prevent personal preference transfer across tenants.
+
+**Expected outputs, failure handling and validation:** Test stale facts, deletion, wrong user scope and stored prompt injection.
+
+### 04. Sandbox to approved provider
+
+![metamuse-studio: Sandbox to approved provider](docs/graphics/meta-facebook/04-sandbox-to-approved-provider.svg)
+
+**Concept and step-by-step workflow:** Default to simulated actions. Configure approved business credentials only after validation, test read-only request, then enable specific allowed operations.
+
+**Diagram reading guide:** Sandbox tool → Provider configuration → Scope validation → Test request → Explicit enabled capability. Arrows denote proposed dependencies or processing order, not proof of causal effects.
+
+**How to adapt the current repository:** Reuse provider adapters and sandbox mode. Add proposed Meta Graph/WhatsApp business adapters behind same tool contract; no private consumer access.
+
+**Expected outputs, failure handling and validation:** Sandbox cannot send live messages; unsupported scopes and unavailable credentials fail closed.
+
+### 05. Model routing and evidence
+
+![metamuse-studio: Model routing and evidence](docs/graphics/meta-facebook/05-model-routing-and-evidence.svg)
+
+**Concept and step-by-step workflow:** Select configured provider, use structured tool outputs and verify evidence before response. Do not send secrets or excessive personal data to model.
+
+**Diagram reading guide:** User intent → Offline model; User intent → Hosted model; Offline model → Tool evidence; Hosted model → Tool evidence; Tool evidence → Validated response. Arrows denote proposed dependencies or processing order, not proof of causal effects.
+
+**How to adapt the current repository:** Reuse seven-provider abstraction and deterministic offline mode; proposed Meta-related requests use same model interface.
+
+**Expected outputs, failure handling and validation:** Run same synthetic request with offline and hosted mocks; verify tool scope and evidence remain consistent.
+
+### 06. Recovery after interruption
+
+![metamuse-studio: Recovery after interruption](docs/graphics/meta-facebook/06-recovery-after-interruption.svg)
+
+**Concept and step-by-step workflow:** Persist task and approval version; restart reloads state, checks user/tenant and resumes only approved unfinished actions.
+
+**Diagram reading guide:** Task started → Checkpoint saved → Awaiting approval → Server restarts → Resume exact state. Arrows denote proposed dependencies or processing order, not proof of causal effects.
+
+**How to adapt the current repository:** Reuse documented checkpoint persistence and audit log; add reconciliation for future Meta business message provider callbacks.
+
+**Expected outputs, failure handling and validation:** Test restart during approval and ambiguous send; no repeated effect.
+
+### 07. Consumer request example
+
+![metamuse-studio: Consumer request example](docs/graphics/meta-facebook/07-consumer-request-example.svg)
+
+**Concept and step-by-step workflow:** Gather product evidence and prepare a message to an explicitly selected business; verify price and availability separately, then ask before action.
+
+**Diagram reading guide:** Plan a gift → Research options → Verify retailer stock → Draft business message → Ask before sending. Arrows denote proposed dependencies or processing order, not proof of causal effects.
+
+**How to adapt the current repository:** Reuse research, shopping and approval UI; proposed business messaging is a new channel adapter, not an existing Facebook personal-account feature.
+
+**Expected outputs, failure handling and validation:** No fabricated product availability or automatic outreach; show source and draft for review.
+
+### 08. Studio UX and safety tests
+
+![metamuse-studio: Studio UX and safety tests](docs/graphics/meta-facebook/08-studio-ux-and-safety-tests.svg)
+
+**Concept and step-by-step workflow:** Run scripted tasks with multiple actions, denial and restart; inspect UI state and actual recorded tool calls rather than model confidence.
+
+**Diagram reading guide:** Independent evaluation dimensions: Progress clarity; Approval specificity; Resume state; Budget enforcement; Provider scope; Audit evidence. No measured values are implied.
+
+**How to adapt the current repository:** Extend Studio tests with mock channel adapters and explicit approval payload checks.
+
+**Expected outputs, failure handling and validation:** Release only after zero unexpected sends/payments in fixtures; no official product parity claim.
+
+Official references: [Meta developer documentation](https://developers.facebook.com/docs/) · [Graph API](https://developers.facebook.com/docs/graph-api/overview/) · [Marketing API](https://developers.facebook.com/docs/marketing-api/) · [WhatsApp Business Platform](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview).
